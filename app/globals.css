@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200 shadow-sm;
+  }
+  .btn-secondary {
+    @apply bg-charcoal hover:bg-charcoal-light text-white font-semibold px-6 py-3 rounded-lg transition-colors duration-200;
+  }
+  .btn-outline {
+    @apply border-2 border-gray-300 hover:border-amber-500 hover:text-amber-600 font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+  }
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6;
+  }
+  .badge-minor {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800;
+  }
+  .badge-moderate {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800;
+  }
+  .badge-severe {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800;
+  }
+  .badge-supplement {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800;
+  }
+  .info-bar {
+    @apply bg-charcoal text-white px-6 py-3 flex flex-wrap gap-x-6 gap-y-1 text-sm;
+  }
+  .info-bar-item {
+    @apply flex items-center gap-1.5;
+  }
+  .info-bar-label {
+    @apply text-gray-400 font-medium;
+  }
+  .tab-active {
+    @apply border-b-2 border-amber-500 text-amber-600 font-semibold;
+  }
+  .tab-inactive {
+    @apply border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium;
+  }
+}
