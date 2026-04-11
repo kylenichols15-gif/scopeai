@@ -58,28 +58,17 @@ export default function IntakeForm() {
       // Stage 1: Extract frames client-side
       setStage("extracting");
       const { extractFrames } = await import("@/lib/frameExtractor");
-      const frames = await extractFrames(videoFile, 16, 4);
+      const frames = await extractFrames(videoFile, 8, 6);
       setFrameCount(frames.length);
 
       if (frames.length === 0) {
         throw new Error("Could not extract any frames from video");
       }
 
-      // Stage 2: Transcribe audio
+      // Stage 2: Transcribe audio (skip for now — large files hit Vercel body limit)
       setStage("transcribing");
       let transcript = "";
-      try {
-        const audioForm = new FormData();
-        audioForm.append("audio", videoFile);
-        const transcribeRes = await fetch("/api/transcribe", {
-          method: "POST",
-          body: audioForm,
-        });
-        const transcribeData = await transcribeRes.json();
-        transcript = transcribeData.transcript || "";
-      } catch {
-        // Continue without transcript
-      }
+      // Transcription will be added when Modal.com backend is wired up
 
       // Stage 3: Claude vision analysis
       setStage("analyzing");
@@ -111,7 +100,8 @@ export default function IntakeForm() {
 
       const analyzeData = await analyzeRes.json();
 
-      // Store results in sessionStorage for the results page
+      // Store results in localStorage for the results page
+      // Strip base64 from photos to stay under localStorage 5MB limit
       const jobId = `job-${Date.now()}`;
       const fullJob = {
         id: jobId,
@@ -122,19 +112,17 @@ export default function IntakeForm() {
         supplements: [],
         results: {
           ...analyzeData.results,
-          // Add photo frames from extraction
           photos: frames.map((f: any, i: number) => ({
             id: `ph-${i}`,
-            room: analyzeData.results.affected_rooms?.[0]?.name || "Unknown",
+            room: analyzeData.results.affected_rooms?.[0]?.name || analyzeData.results.affectedRooms?.[0]?.name || "Unknown",
             timestamp: f.timestamp,
-            base64: f.base64,
             damageTags: [],
             caption: `Frame at ${f.timestamp}s`,
           })),
         },
       };
 
-      sessionStorage.setItem(`scopeai-job-${jobId}`, JSON.stringify(fullJob));
+      localStorage.setItem(`scopeai-job-${jobId}`, JSON.stringify(fullJob));
 
       setStage("complete");
       router.push(`/results/${jobId}`);

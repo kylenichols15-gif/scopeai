@@ -50,8 +50,8 @@ export default function ResultsPage() {
         return;
       }
 
-      // Real job — load from sessionStorage
-      const stored = sessionStorage.getItem(`scopeai-job-${jobId}`);
+      // Real job — load from localStorage
+      const stored = localStorage.getItem(`scopeai-job-${jobId}`);
       if (stored) {
         const parsed = JSON.parse(stored);
         // Normalize field names from Claude API response (snake_case → camelCase)
