@@ -178,15 +178,31 @@ export default function IntakeForm() {
             schedule, and documentation package &mdash; built for Kustom US
             Restoration.
           </p>
-          <a
-            href="/results/demo-water-cat2-class3"
-            className="btn-primary text-lg px-8 py-4 inline-block"
-          >
-            Try Demo Job
-          </a>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a
+              href="/results/demo-water-cat2-class3"
+              className="bg-kustom-red hover:bg-kustom-red-dark text-white font-semibold px-6 py-3 rounded-lg transition-colors inline-block"
+            >
+              <div className="text-base">Water Demo</div>
+              <div className="text-xs opacity-75 mt-0.5">Cat 2 / Class 3 &mdash; $49K</div>
+            </a>
+            <a
+              href="/results/demo-fire-residential"
+              className="bg-kustom-gray hover:bg-kustom-gray-light text-white font-semibold px-6 py-3 rounded-lg transition-colors inline-block"
+            >
+              <div className="text-base">Fire Demo</div>
+              <div className="text-xs opacity-75 mt-0.5">Kitchen fire &mdash; $35K</div>
+            </a>
+            <a
+              href="/results/demo-mold-commercial"
+              className="bg-kustom-gray hover:bg-kustom-gray-light text-white font-semibold px-6 py-3 rounded-lg transition-colors inline-block"
+            >
+              <div className="text-base">Mold Demo</div>
+              <div className="text-xs opacity-75 mt-0.5">Commercial S520 &mdash; $25K</div>
+            </a>
+          </div>
           <p className="text-gray-500 text-sm mt-3">
-            Cat 2 / Class 3 water loss &mdash; $47K residential job with full
-            documentation
+            Full scope, estimate, job plan &amp; documentation
           </p>
         </div>
       </section>

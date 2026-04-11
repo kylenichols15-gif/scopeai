@@ -7,9 +7,38 @@ interface Props {
   readings: DryingReading[];
   rooms: AffectedRoom[];
   intake: JobIntake;
+  onAddReading?: (reading: DryingReading) => void;
 }
 
-export default function DryingLog({ readings, rooms, intake }: Props) {
+export default function DryingLog({ readings, rooms, intake, onAddReading }: Props) {
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newRoom, setNewRoom] = useState(rooms[0]?.name || "");
+  const [newMaterial, setNewMaterial] = useState("Subfloor");
+  const [newMoisture, setNewMoisture] = useState("");
+  const [newTemp, setNewTemp] = useState("");
+  const [newRH, setNewRH] = useState("");
+  const [newGPP, setNewGPP] = useState("");
+  const [newTech, setNewTech] = useState("");
+
+  function handleAddReading() {
+    if (!newMoisture || !newTemp || !newRH || !newGPP || !newTech) return;
+    const reading: DryingReading = {
+      date: new Date().toISOString().split("T")[0],
+      room: newRoom,
+      material: newMaterial,
+      moisturePct: Number(newMoisture),
+      tempF: Number(newTemp),
+      relativeHumidity: Number(newRH),
+      gpp: Number(newGPP),
+      technician: newTech,
+    };
+    onAddReading?.(reading);
+    setShowAddForm(false);
+    setNewMoisture("");
+    setNewTemp("");
+    setNewRH("");
+    setNewGPP("");
+  }
   const dates = Array.from(new Set(readings.map((r) => r.date))).sort();
   const [selectedDate, setSelectedDate] = useState(dates[dates.length - 1] || "");
 
@@ -164,6 +193,67 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
           </table>
         </div>
       </div>
+
+      {/* Record Reading Button + Form */}
+      {onAddReading && (
+        <div className="card">
+          {!showAddForm ? (
+            <button
+              onClick={() => setShowAddForm(true)}
+              className="btn-primary text-sm w-full sm:w-auto"
+            >
+              + Record Drying Reading
+            </button>
+          ) : (
+            <div>
+              <h3 className="font-semibold text-gray-900 mb-3">New Reading</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Room</label>
+                  <select value={newRoom} onChange={e => setNewRoom(e.target.value)} className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm">
+                    {rooms.map(r => <option key={r.name} value={r.name}>{r.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Material</label>
+                  <select value={newMaterial} onChange={e => setNewMaterial(e.target.value)} className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm">
+                    <option>Subfloor</option>
+                    <option>Drywall</option>
+                    <option>Baseboard</option>
+                    <option>Carpet pad</option>
+                    <option>Cabinet</option>
+                    <option>Insulation</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Moisture %</label>
+                  <input type="number" value={newMoisture} onChange={e => setNewMoisture(e.target.value)} placeholder="15" className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Temp (F)</label>
+                  <input type="number" value={newTemp} onChange={e => setNewTemp(e.target.value)} placeholder="78" className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">RH %</label>
+                  <input type="number" value={newRH} onChange={e => setNewRH(e.target.value)} placeholder="42" className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">GPP</label>
+                  <input type="number" value={newGPP} onChange={e => setNewGPP(e.target.value)} placeholder="45" className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Technician</label>
+                  <input type="text" value={newTech} onChange={e => setNewTech(e.target.value)} placeholder="J. Smith" className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm" />
+                </div>
+                <div className="flex items-end gap-2">
+                  <button onClick={handleAddReading} className="btn-primary text-sm py-2 flex-1">Save</button>
+                  <button onClick={() => setShowAddForm(false)} className="btn-outline text-sm py-2">Cancel</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Job Complete Declaration */}
       {isComplete && (

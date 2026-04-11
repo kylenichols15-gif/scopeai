@@ -42,10 +42,22 @@ export default function ResultsPage() {
 
   async function fetchJob() {
     try {
-      // Demo job — load directly without API
+      // Demo jobs — load directly without API
       if (jobId === "demo-water-cat2-class3") {
         const { createDemoJob } = await import("@/demo/sampleJob");
         setJob(createDemoJob());
+        setLoading(false);
+        return;
+      }
+      if (jobId === "demo-fire-residential") {
+        const { createFireDemoJob } = await import("@/demo/fireJob");
+        setJob(createFireDemoJob());
+        setLoading(false);
+        return;
+      }
+      if (jobId === "demo-mold-commercial") {
+        const { createMoldDemoJob } = await import("@/demo/moldJob");
+        setJob(createMoldDemoJob());
         setLoading(false);
         return;
       }

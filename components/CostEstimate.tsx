@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { JobResults, Supplement, EstimateSection } from "@/types/job";
 import {
   calculateEstimate,
@@ -9,12 +9,14 @@ import {
   isOPEligible,
   formatCurrency,
 } from "@/lib/estimateCalculator";
+import { checkScopeEstimateGaps } from "@/lib/gapChecker";
 
 interface Props {
   results: JobResults;
   supplements: Supplement[];
   jobId: string;
   onSupplementStatusChange: () => void;
+  onLinesChange?: (lines: JobResults["estimateLines"]) => void;
 }
 
 export default function CostEstimate({
@@ -22,7 +24,10 @@ export default function CostEstimate({
   supplements,
   jobId,
   onSupplementStatusChange,
+  onLinesChange,
 }: Props) {
+  const [editingCell, setEditingCell] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
   const [includeContingency, setIncludeContingency] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
     new Set(["Mitigation"])
@@ -33,6 +38,11 @@ export default function CostEstimate({
     results.overheadProfit,
     supplements,
     includeContingency
+  );
+
+  const gaps = useMemo(
+    () => checkScopeEstimateGaps(results.scopeItems || [], results.estimateLines || []),
+    [results.scopeItems, results.estimateLines]
   );
 
   function toggleSection(section: string) {
@@ -93,6 +103,34 @@ export default function CostEstimate({
           )}
         </div>
       </div>
+
+      {/* Gap Checker Warnings */}
+      {gaps.length > 0 && (
+        <div className="card border-yellow-300 bg-yellow-50">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <div>
+              <h3 className="font-semibold text-yellow-800 text-sm">
+                Scope / Estimate Gap Check — {gaps.length} item{gaps.length > 1 ? "s" : ""} to review
+              </h3>
+              <ul className="mt-2 space-y-1">
+                {gaps.slice(0, 5).map((gap, i) => (
+                  <li key={i} className="text-xs text-yellow-700">
+                    <span className="font-medium">{gap.room}</span> ({gap.trade}): {gap.description}
+                  </li>
+                ))}
+                {gaps.length > 5 && (
+                  <li className="text-xs text-yellow-600 italic">
+                    + {gaps.length - 5} more items
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Section Breakdown */}
       <div className="card">
@@ -194,8 +232,44 @@ export default function CostEstimate({
                             <td className="py-2 pr-3 text-gray-500">
                               {line.unit}
                             </td>
-                            <td className="py-2 pr-3 text-right font-mono">
-                              {formatCurrency(line.unitCost)}
+                            <td
+                              className="py-2 pr-3 text-right font-mono cursor-pointer hover:bg-yellow-50"
+                              onClick={() => {
+                                const cellId = `${section}-${i}`;
+                                setEditingCell(cellId);
+                                setEditValue(line.unitCost.toString());
+                              }}
+                            >
+                              {editingCell === `${section}-${i}` ? (
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  value={editValue}
+                                  onChange={(e) => setEditValue(e.target.value)}
+                                  onBlur={() => {
+                                    const newCost = Number(editValue);
+                                    if (newCost > 0 && newCost !== line.unitCost && onLinesChange) {
+                                      const updated = results.estimateLines.map((l, idx) => {
+                                        const lineIdx = results.estimateLines.filter(x => x.section === section).indexOf(line);
+                                        if (l === line) {
+                                          return { ...l, unitCost: newCost, total: Math.round(newCost * l.qty * 100) / 100 };
+                                        }
+                                        return l;
+                                      });
+                                      onLinesChange(updated);
+                                    }
+                                    setEditingCell(null);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                                    if (e.key === "Escape") setEditingCell(null);
+                                  }}
+                                  className="w-20 px-1 py-0.5 border border-kustom-red rounded text-right text-sm"
+                                  autoFocus
+                                />
+                              ) : (
+                                <span title="Click to edit">{formatCurrency(line.unitCost)}</span>
+                              )}
                             </td>
                             <td className="py-2 pr-3 text-right font-mono font-medium">
                               {formatCurrency(line.total)}

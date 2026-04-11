@@ -33,6 +33,16 @@ export default function PrintPage() {
       setJob(createDemoJob());
       return;
     }
+    if (jobId === "demo-fire-residential") {
+      const { createFireDemoJob } = await import("@/demo/fireJob");
+      setJob(createFireDemoJob());
+      return;
+    }
+    if (jobId === "demo-mold-commercial") {
+      const { createMoldDemoJob } = await import("@/demo/moldJob");
+      setJob(createMoldDemoJob());
+      return;
+    }
     // Load real job from localStorage
     const stored = localStorage.getItem(`scopeai-job-${jobId}`);
     if (stored) {

@@ -73,6 +73,33 @@ export default function ScopeOfWork({ results, intake, supplements }: Props) {
           </div>
           <p className="text-sm text-gray-600 mb-4">{room.damageDescription}</p>
 
+          {/* Photo strip for this room */}
+          {results.photos && results.photos.filter(p => p.room === room.name).length > 0 && (
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
+              {results.photos.filter(p => p.room === room.name).map((photo) => (
+                <div key={photo.id} className="flex-shrink-0 w-32">
+                  {photo.base64 ? (
+                    <img src={photo.base64} alt={photo.caption || photo.room} className="w-32 h-24 object-cover rounded-lg border border-gray-200" />
+                  ) : (
+                    <div className="w-32 h-24 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center">
+                      <svg className="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                      </svg>
+                    </div>
+                  )}
+                  <p className="text-[10px] text-gray-500 mt-1 truncate">{photo.caption || `${photo.timestamp}s`}</p>
+                  {photo.damageTags && photo.damageTags.length > 0 && (
+                    <div className="flex flex-wrap gap-0.5 mt-0.5">
+                      {photo.damageTags.slice(0, 2).map((tag, i) => (
+                        <span key={i} className="text-[9px] px-1 py-0 bg-gray-100 text-gray-600 rounded">{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* Line items for this room */}
           {itemsByRoom[room.name] && (
             <div className="overflow-x-auto">
