@@ -74,7 +74,7 @@ export default function SupplementModal({ jobId, rooms, onClose, onAdded }: Prop
   }
 
   const inputClass =
-    "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none";
+    "w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 text-sm focus:ring-2 focus:ring-kustom-red focus:border-kustom-red outline-none";
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">

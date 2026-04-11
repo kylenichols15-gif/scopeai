@@ -150,7 +150,7 @@ export default function IntakeForm() {
   }
 
   const inputClass =
-    "w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-colors";
+    "w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-kustom-red focus:border-kustom-red outline-none transition-colors";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
   const stageLabels: Record<ProcessingStage, string> = {
@@ -165,15 +165,15 @@ export default function IntakeForm() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-charcoal text-white py-16 px-4">
+      <section className="bg-kustom-black text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
             Insurance-Defensible Scopes
             <br />
-            <span className="text-amber-500">in Minutes, Not Hours</span>
+            <span className="text-kustom-red">in Minutes, Not Hours</span>
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto mb-8">
-            Upload a walkthrough video of the damage. ScopeAI generates a
+            Upload a walkthrough video of the damage. KoverageAI generates a
             complete scope of work, Xactimate-style estimate, job plan, equipment
             schedule, and documentation package &mdash; built for Kustom US
             Restoration.
@@ -195,11 +195,11 @@ export default function IntakeForm() {
       {isProcessing && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-8 max-w-md mx-4 text-center shadow-2xl">
-            <div className="w-16 h-16 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="w-16 h-16 border-4 border-kustom-red border-t-transparent rounded-full animate-spin mx-auto" />
             <h3 className="text-xl font-bold text-gray-900 mt-6">
               Processing Your Walkthrough
             </h3>
-            <p className="text-amber-600 font-medium mt-2">
+            <p className="text-kustom-red font-medium mt-2">
               {stageLabels[stage]}
             </p>
             <div className="flex justify-center gap-2 mt-4">
@@ -209,7 +209,7 @@ export default function IntakeForm() {
                     key={s}
                     className={`w-3 h-3 rounded-full ${
                       stage === s
-                        ? "bg-amber-500 animate-pulse"
+                        ? "bg-kustom-red animate-pulse"
                         : (["extracting", "transcribing", "analyzing"].indexOf(s) <
                           ["extracting", "transcribing", "analyzing"].indexOf(stage))
                         ? "bg-green-500"
@@ -251,7 +251,7 @@ export default function IntakeForm() {
             {/* Claim Information */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 bg-kustom-red text-white rounded-full flex items-center justify-center text-xs font-bold">
                   1
                 </span>
                 Claim Information
@@ -324,7 +324,7 @@ export default function IntakeForm() {
             {/* Loss Classification */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 bg-kustom-red text-white rounded-full flex items-center justify-center text-xs font-bold">
                   2
                 </span>
                 Loss Classification
@@ -429,7 +429,7 @@ export default function IntakeForm() {
             {/* Contractor Notes */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 bg-kustom-red text-white rounded-full flex items-center justify-center text-xs font-bold">
                   3
                 </span>
                 Contractor Notes
@@ -445,7 +445,7 @@ export default function IntakeForm() {
             {/* Video Upload */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                <span className="w-6 h-6 bg-kustom-red text-white rounded-full flex items-center justify-center text-xs font-bold">
                   4
                 </span>
                 Walkthrough Video <span className="text-red-500">*</span>
@@ -464,7 +464,7 @@ export default function IntakeForm() {
                 className={`border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-colors cursor-pointer ${
                   videoFile
                     ? "border-green-400 bg-green-50"
-                    : "border-gray-300 hover:border-amber-500"
+                    : "border-gray-300 hover:border-kustom-red"
                 }`}
               >
                 {videoFile ? (
@@ -504,7 +504,7 @@ export default function IntakeForm() {
                       />
                     </svg>
                     <p className="mt-4 text-sm text-gray-600">
-                      <span className="font-semibold text-amber-600">
+                      <span className="font-semibold text-kustom-red">
                         Tap to record or upload
                       </span>{" "}
                       walkthrough video

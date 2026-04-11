@@ -9,7 +9,7 @@ interface Props {
 const PHASE_COLORS = [
   "border-blue-500 bg-blue-50",
   "border-red-500 bg-red-50",
-  "border-amber-500 bg-amber-50",
+  "border-kustom-red bg-red-50",
   "border-green-500 bg-green-50",
 ];
 
@@ -33,7 +33,7 @@ export default function JobPlan({ phases }: Props) {
             const colors = [
               "bg-blue-500",
               "bg-red-500",
-              "bg-amber-500",
+              "bg-kustom-red",
               "bg-green-500",
             ];
             return (

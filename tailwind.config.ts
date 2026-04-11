@@ -9,18 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        charcoal: "#1a1a2e",
-        "charcoal-light": "#2a2a4a",
-        amber: {
-          DEFAULT: "#f59e0b",
-          50: "#fffbeb",
-          100: "#fef3c7",
-          200: "#fde68a",
-          300: "#fcd34d",
-          400: "#fbbf24",
-          500: "#f59e0b",
-          600: "#d97706",
-          700: "#b45309",
+        kustom: {
+          red: "#9E242B",
+          "red-dark": "#7a1c22",
+          "red-light": "#c43038",
+          gray: "#32373c",
+          "gray-light": "#4a4f54",
+          "gray-dark": "#1a1d20",
+          black: "#111111",
         },
       },
       fontFamily: {

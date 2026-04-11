@@ -74,7 +74,7 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
                 onClick={() => setSelectedDate(date)}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                   date === selectedDate
-                    ? "bg-amber-500 text-white"
+                    ? "bg-kustom-red text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
@@ -116,7 +116,7 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
                         reading.moisturePct <= 15
                           ? "text-green-600"
                           : reading.moisturePct <= 25
-                          ? "text-amber-600"
+                          ? "text-kustom-red"
                           : "text-red-600"
                       }`}
                     >
@@ -133,7 +133,7 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
                         reading.relativeHumidity <= 40
                           ? "text-green-600"
                           : reading.relativeHumidity <= 55
-                          ? "text-amber-600"
+                          ? "text-kustom-red"
                           : "text-red-600"
                       }`}
                     >
@@ -147,7 +147,7 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
                         reading.gpp <= 40
                           ? "text-green-600"
                           : reading.gpp <= 60
-                          ? "text-amber-600"
+                          ? "text-kustom-red"
                           : "text-red-600"
                       }`}
                     >
@@ -196,7 +196,7 @@ export default function DryingLog({ readings, rooms, intake }: Props) {
             <span className="text-gray-600">At or below target</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-amber-500" />
+            <div className="w-3 h-3 rounded-full bg-kustom-red" />
             <span className="text-gray-600">Approaching target</span>
           </div>
           <div className="flex items-center gap-2">

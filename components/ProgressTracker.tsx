@@ -50,7 +50,7 @@ export default function ProgressTracker({ status }: Props) {
                     isComplete
                       ? "bg-green-500"
                       : isCurrent
-                      ? "bg-amber-500 animate-pulse"
+                      ? "bg-kustom-red animate-pulse"
                       : "bg-gray-200"
                   }`}
                 >
@@ -81,7 +81,7 @@ export default function ProgressTracker({ status }: Props) {
                     isComplete
                       ? "text-green-600"
                       : isCurrent
-                      ? "text-amber-600"
+                      ? "text-kustom-red"
                       : "text-gray-400"
                   }`}
                 >

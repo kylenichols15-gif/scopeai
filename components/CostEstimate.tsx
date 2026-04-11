@@ -74,14 +74,14 @@ export default function CostEstimate({
         </div>
         <div className="card text-center">
           <div className="text-sm font-medium text-gray-500">O&P (20%)</div>
-          <div className="text-2xl font-bold text-amber-600 mt-1">
+          <div className="text-2xl font-bold text-kustom-red mt-1">
             {formatCurrency(estimate.opTotal)}
           </div>
           <div className="text-xs text-gray-400 mt-0.5">
             On eligible sections only
           </div>
         </div>
-        <div className="card text-center bg-charcoal text-white">
+        <div className="card text-center bg-kustom-gray text-white">
           <div className="text-sm font-medium text-gray-300">Grand Total</div>
           <div className="text-2xl font-bold mt-1">
             {formatCurrency(estimate.grandTotal)}
@@ -106,7 +106,7 @@ export default function CostEstimate({
                   : new Set(ESTIMATE_SECTIONS)
               )
             }
-            className="text-sm text-amber-600 hover:text-amber-700 font-medium"
+            className="text-sm text-kustom-red hover:text-kustom-red-dark font-medium"
           >
             {expandedSections.size === ESTIMATE_SECTIONS.length
               ? "Collapse All"
@@ -151,7 +151,7 @@ export default function CostEstimate({
                       {section}
                     </span>
                     {isOPEligible(section) && (
-                      <span className="text-xs px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">
+                      <span className="text-xs px-1.5 py-0.5 bg-red-100 text-kustom-red-dark rounded font-medium">
                         O&P Eligible
                       </span>
                     )}
@@ -209,7 +209,7 @@ export default function CostEstimate({
                         {sectionSupplements.map((s) => (
                           <tr
                             key={s.id}
-                            className="border-b border-amber-100 bg-amber-50"
+                            className="border-b border-red-100 bg-red-50"
                           >
                             <td className="py-2 pr-3 text-gray-800">
                               <div className="flex items-center gap-2">
@@ -327,7 +327,7 @@ export default function CostEstimate({
               onChange={(e) => setIncludeContingency(e.target.checked)}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500" />
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-kustom-red" />
           </label>
         </div>
         {includeContingency && (
@@ -341,7 +341,7 @@ export default function CostEstimate({
       </div>
 
       {/* Grand Total Summary */}
-      <div className="card bg-charcoal text-white">
+      <div className="card bg-kustom-gray text-white">
         <h3 className="font-semibold mb-3 text-gray-300">Estimate Summary</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
@@ -378,7 +378,7 @@ export default function CostEstimate({
           )}
           <div className="flex justify-between pt-3 border-t border-gray-600 text-lg font-bold">
             <span>Grand Total</span>
-            <span className="font-mono text-amber-500">
+            <span className="font-mono text-kustom-red">
               {formatCurrency(estimate.grandTotal)}
             </span>
           </div>
