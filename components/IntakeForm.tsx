@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   LossType,
@@ -14,9 +14,17 @@ import {
   WATER_CLASS_LABELS,
 } from "@/types/job";
 
+type ProcessingStage =
+  | "idle"
+  | "extracting"
+  | "transcribing"
+  | "analyzing"
+  | "complete"
+  | "error";
+
 export default function IntakeForm() {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [projectAddress, setProjectAddress] = useState("");
   const [claimNumber, setClaimNumber] = useState("");
@@ -29,49 +37,142 @@ export default function IntakeForm() {
   const [affectedAreaSqft, setAffectedAreaSqft] = useState("");
   const [structureType, setStructureType] = useState<StructureType | "">("");
   const [contractorNotes, setContractorNotes] = useState("");
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [stage, setStage] = useState<ProcessingStage>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [frameCount, setFrameCount] = useState(0);
 
-  function handleDemo() {
-    setIsSubmitting(true);
-    router.push("/results/demo-water-cat2-class3");
-  }
+  const isProcessing = stage !== "idle" && stage !== "error";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!projectAddress || !dateOfLoss || !lossType || !structureType) return;
+    if (!videoFile) {
+      setError("Please select a walkthrough video");
+      return;
+    }
 
-    setIsSubmitting(true);
+    setError(null);
+
     try {
-      const res = await fetch("/api/upload", {
+      // Stage 1: Extract frames client-side
+      setStage("extracting");
+      const { extractFrames } = await import("@/lib/frameExtractor");
+      const frames = await extractFrames(videoFile, 16, 4);
+      setFrameCount(frames.length);
+
+      if (frames.length === 0) {
+        throw new Error("Could not extract any frames from video");
+      }
+
+      // Stage 2: Transcribe audio
+      setStage("transcribing");
+      let transcript = "";
+      try {
+        const audioForm = new FormData();
+        audioForm.append("audio", videoFile);
+        const transcribeRes = await fetch("/api/transcribe", {
+          method: "POST",
+          body: audioForm,
+        });
+        const transcribeData = await transcribeRes.json();
+        transcript = transcribeData.transcript || "";
+      } catch {
+        // Continue without transcript
+      }
+
+      // Stage 3: Claude vision analysis
+      setStage("analyzing");
+      const intake = {
+        projectAddress,
+        claimNumber,
+        insuranceCarrier,
+        policyNumber,
+        dateOfLoss,
+        dateOfInspection: new Date().toISOString().split("T")[0],
+        lossType,
+        waterCategory: waterCategory || undefined,
+        waterClass: waterClass || undefined,
+        affectedAreaSqft: Number(affectedAreaSqft) || 0,
+        structureType,
+        contractorNotes,
+      };
+
+      const analyzeRes = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectAddress,
-          claimNumber: claimNumber || undefined,
-          insuranceCarrier: insuranceCarrier || undefined,
-          policyNumber: policyNumber || undefined,
-          dateOfLoss,
-          lossType,
-          waterCategory: waterCategory || undefined,
-          waterClass: waterClass || undefined,
-          affectedAreaSqft: Number(affectedAreaSqft) || 0,
-          structureType,
-          contractorNotes: contractorNotes || undefined,
-        }),
+        body: JSON.stringify({ frames, transcript, intake }),
       });
-      const data = await res.json();
-      if (data.status === "complete") {
-        router.push(`/results/${data.jobId}`);
-      } else {
-        router.push(`/processing/${data.jobId}`);
+
+      if (!analyzeRes.ok) {
+        const errData = await analyzeRes.json();
+        throw new Error(errData.error || "Analysis failed");
       }
-    } catch {
-      setIsSubmitting(false);
+
+      const analyzeData = await analyzeRes.json();
+
+      // Store results in sessionStorage for the results page
+      const jobId = `job-${Date.now()}`;
+      const fullJob = {
+        id: jobId,
+        status: "complete",
+        intake,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        supplements: [],
+        results: {
+          ...analyzeData.results,
+          // Add photo frames from extraction
+          photos: frames.map((f: any, i: number) => ({
+            id: `ph-${i}`,
+            room: analyzeData.results.affected_rooms?.[0]?.name || "Unknown",
+            timestamp: f.timestamp,
+            base64: f.base64,
+            damageTags: [],
+            caption: `Frame at ${f.timestamp}s`,
+          })),
+        },
+      };
+
+      sessionStorage.setItem(`scopeai-job-${jobId}`, JSON.stringify(fullJob));
+
+      setStage("complete");
+      router.push(`/results/${jobId}`);
+    } catch (err: any) {
+      setStage("error");
+      setError(err.message || "Processing failed");
+    }
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) {
+      setVideoFile(file);
+      setError(null);
+    }
+  }
+
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith("video/")) {
+      setVideoFile(file);
+      setError(null);
     }
   }
 
   const inputClass =
     "w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-colors";
   const labelClass = "block text-sm font-medium text-gray-700 mb-1";
+
+  const stageLabels: Record<ProcessingStage, string> = {
+    idle: "",
+    extracting: `Extracting frames from video...`,
+    transcribing: `Transcribing audio (${frameCount} frames extracted)...`,
+    analyzing: "AI analyzing damage and generating scope...",
+    complete: "Complete!",
+    error: "Error",
+  };
 
   return (
     <div>
@@ -102,12 +203,62 @@ export default function IntakeForm() {
         </div>
       </section>
 
+      {/* Processing Overlay */}
+      {isProcessing && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-8 max-w-md mx-4 text-center shadow-2xl">
+            <div className="w-16 h-16 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
+            <h3 className="text-xl font-bold text-gray-900 mt-6">
+              Processing Your Walkthrough
+            </h3>
+            <p className="text-amber-600 font-medium mt-2">
+              {stageLabels[stage]}
+            </p>
+            <div className="flex justify-center gap-2 mt-4">
+              {(["extracting", "transcribing", "analyzing"] as const).map(
+                (s) => (
+                  <div
+                    key={s}
+                    className={`w-3 h-3 rounded-full ${
+                      stage === s
+                        ? "bg-amber-500 animate-pulse"
+                        : (["extracting", "transcribing", "analyzing"].indexOf(s) <
+                          ["extracting", "transcribing", "analyzing"].indexOf(stage))
+                        ? "bg-green-500"
+                        : "bg-gray-200"
+                    }`}
+                  />
+                )
+              )}
+            </div>
+            <p className="text-gray-400 text-xs mt-4">
+              This typically takes 30-90 seconds
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Form */}
       <section className="max-w-4xl mx-auto px-4 py-12">
         <div className="card">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">
             New Job Intake
           </h2>
+
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-800 font-medium">{error}</p>
+              {stage === "error" && (
+                <button
+                  onClick={() => { setStage("idle"); setError(null); }}
+                  className="text-sm text-red-600 underline mt-2"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Claim Information */}
             <div>
@@ -303,46 +454,96 @@ export default function IntakeForm() {
               />
             </div>
 
-            {/* Video Upload (visual placeholder) */}
+            {/* Video Upload */}
             <div>
               <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="w-6 h-6 bg-amber-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
                   4
                 </span>
-                Walkthrough Video
+                Walkthrough Video <span className="text-red-500">*</span>
               </h3>
-              <div className="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center hover:border-amber-500 transition-colors cursor-pointer">
-                <svg
-                  className="mx-auto h-12 w-12 text-gray-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"
-                  />
-                </svg>
-                <p className="mt-4 text-sm text-gray-600">
-                  <span className="font-semibold text-amber-600">
-                    Click to upload
-                  </span>{" "}
-                  or drag and drop
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  MP4, MOV, or AVI up to 500MB
-                </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="video/*"
+                capture="environment"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={(e) => e.preventDefault()}
+                className={`border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-colors cursor-pointer ${
+                  videoFile
+                    ? "border-green-400 bg-green-50"
+                    : "border-gray-300 hover:border-amber-500"
+                }`}
+              >
+                {videoFile ? (
+                  <>
+                    <svg
+                      className="mx-auto h-12 w-12 text-green-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <p className="mt-3 text-sm font-semibold text-green-700">
+                      {videoFile.name}
+                    </p>
+                    <p className="mt-1 text-xs text-green-600">
+                      {(videoFile.size / 1024 / 1024).toFixed(1)} MB &mdash; tap to change
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      className="mx-auto h-12 w-12 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"
+                      />
+                    </svg>
+                    <p className="mt-4 text-sm text-gray-600">
+                      <span className="font-semibold text-amber-600">
+                        Tap to record or upload
+                      </span>{" "}
+                      walkthrough video
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      MP4, MOV, or AVI &mdash; up to 500MB
+                    </p>
+                  </>
+                )}
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <button
                 type="submit"
-                disabled={isSubmitting || !projectAddress || !dateOfLoss || !lossType || !structureType}
-                className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={
+                  isProcessing ||
+                  !projectAddress ||
+                  !dateOfLoss ||
+                  !lossType ||
+                  !structureType ||
+                  !videoFile
+                }
+                className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed text-center"
               >
-                {isSubmitting ? "Processing..." : "Generate Scope & Estimate"}
+                {isProcessing ? stageLabels[stage] : "Generate Scope & Estimate"}
               </button>
               <a
                 href="/results/demo-water-cat2-class3"
