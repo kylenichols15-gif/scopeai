@@ -104,6 +104,16 @@ export default function CostEstimate({
         </div>
       </div>
 
+      {/* Interactive Hint */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2.5 flex items-center gap-3 text-sm">
+        <svg className="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <span className="text-blue-800">
+          <span className="font-semibold">Tip:</span> Click any unit cost to edit it. Expand sections to see line items. Toggle contingency below.
+        </span>
+      </div>
+
       {/* Gap Checker Warnings */}
       {gaps.length > 0 && (
         <div className="card border-yellow-300 bg-yellow-50">

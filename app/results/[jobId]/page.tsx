@@ -12,6 +12,7 @@ import DryingLog from "@/components/DryingLog";
 import MaterialList from "@/components/MaterialList";
 import SupplementModal from "@/components/SupplementModal";
 import ExportMenu from "@/components/ExportMenu";
+import { calculateEstimate, formatCurrency } from "@/lib/estimateCalculator";
 
 const TABS = [
   { key: "scope", label: "Scope of Work" },
@@ -259,6 +260,42 @@ export default function ResultsPage() {
           <span>{new Date().toLocaleDateString()}</span>
         </div>
       </div>
+
+      {/* Stats Banner */}
+      {(() => {
+        const est = calculateEstimate(
+          results.estimateLines || [],
+          results.overheadProfit || { overheadPct: 10, profitPct: 10, appliesToSections: [] },
+          supplements
+        );
+        const procTime = (job as any).processingSeconds;
+        return (
+          <div className="bg-kustom-red text-white px-4 py-3">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
+                {procTime && (
+                  <div className="flex items-center gap-1.5">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                    </svg>
+                    <span className="font-bold">Generated in {procTime}s</span>
+                    <span className="text-white/70">vs 2-4 hours manual</span>
+                  </div>
+                )}
+                <div className="hidden sm:flex items-center gap-4 text-white/90">
+                  <span>{results.affectedRooms.length} rooms</span>
+                  <span>{results.scopeItems.length} scope items</span>
+                  <span>{results.estimateLines.length} estimate lines</span>
+                  <span>{results.phases.length} phases</span>
+                </div>
+              </div>
+              <div className="text-lg font-bold">
+                {formatCurrency(est.grandTotal)}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Tabs + Actions */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
