@@ -44,7 +44,7 @@ export default function PrintPage() {
       return;
     }
     // Load real job from localStorage
-    const stored = localStorage.getItem(`scopeai-job-${jobId}`);
+    const stored = localStorage.getItem(`koverageai-job-${jobId}`);
     if (stored) {
       setJob(JSON.parse(stored));
     }

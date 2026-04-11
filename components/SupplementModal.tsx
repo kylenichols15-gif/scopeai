@@ -70,6 +70,7 @@ export default function SupplementModal({ jobId, rooms, onClose, onAdded }: Prop
       onAdded();
     } catch {
       setSubmitting(false);
+      alert("Failed to add supplement. Please try again.");
     }
   }
 

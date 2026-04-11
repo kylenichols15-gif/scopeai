@@ -19,7 +19,7 @@ export default function RecentJobs() {
     const summaries: JobSummary[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith("scopeai-job-")) {
+      if (key?.startsWith("koverageai-job-")) {
         try {
           const raw = localStorage.getItem(key);
           if (!raw) continue;

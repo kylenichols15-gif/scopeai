@@ -63,7 +63,7 @@ export default function ResultsPage() {
       }
 
       // Real job — load from localStorage
-      const stored = localStorage.getItem(`scopeai-job-${jobId}`);
+      const stored = localStorage.getItem(`koverageai-job-${jobId}`);
       if (stored) {
         const parsed = JSON.parse(stored);
         // Normalize field names from Claude API response (snake_case → camelCase)
