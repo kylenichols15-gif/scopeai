@@ -117,7 +117,7 @@ export function createDemoJob(): Job {
         { description: "Emergency water extraction — truck-mount", section: "Mitigation", qty: 1650, unit: "SF", unitCost: 1.15, total: 1897.50, xactimateCode: "WTR EXTR" },
         { description: "Antimicrobial treatment — spray application (Cat 2)", section: "Mitigation", qty: 1650, unit: "SF", unitCost: 0.55, total: 907.50, xactimateCode: "WTR ANTM" },
         { description: "Content manipulation — move/protect furniture", section: "Mitigation", qty: 11, unit: "HR", unitCost: 52.00, total: 572.00, xactimateCode: "WTR MANP" },
-        { description: "Temporary power — generator for drying equipment", section: "Mitigation", qty: 5, unit: "DAY", unitCost: 175.00, total: 875.00 },
+        { description: "Temporary protection — floor/surface covering", section: "Mitigation", qty: 1650, unit: "SF", unitCost: 0.25, total: 412.50, xactimateCode: "WTR PROT" },
         // Demo & Disposal
         { description: "Remove carpet and pad — living room, bedrooms", section: "Demo & Disposal", qty: 1370, unit: "SF", unitCost: 0.85, total: 1164.50, xactimateCode: "FLR RPAD" },
         { description: "Remove vinyl plank flooring — kitchen", section: "Demo & Disposal", qty: 280, unit: "SF", unitCost: 1.45, total: 406.00 },
@@ -147,22 +147,22 @@ export function createDemoJob(): Job {
         { description: "Install baseboards — primed MDF", section: "Finishes", qty: 292, unit: "LF", unitCost: 4.15, total: 1211.80, xactimateCode: "TRM BASE" },
         { description: "Install lower kitchen cabinets (3 base units)", section: "Finishes", qty: 3, unit: "EA", unitCost: 875.00, total: 2625.00 },
         { description: "Install kitchen island base cabinet", section: "Finishes", qty: 1, unit: "EA", unitCost: 1250.00, total: 1250.00 },
-        { description: "Countertop — template, fabricate, install (granite)", section: "Finishes", qty: 42, unit: "SF", unitCost: 65.00, total: 2730.00 },
+        { description: "Countertop — template, fabricate, install (granite Level 1-2)", section: "Finishes", qty: 42, unit: "SF", unitCost: 52.00, total: 2184.00, xactimateCode: "CTR GRNT" },
         { description: "Paint baseboards — 2 coats", section: "Finishes", qty: 292, unit: "LF", unitCost: 1.35, total: 394.20, xactimateCode: "PNT TRIM" },
         // Contents
         { description: "Contents pack-out — master bedroom closet", section: "Contents", qty: 1, unit: "LS", unitCost: 450.00, total: 450.00, xactimateCode: "CNT PACK" },
         { description: "Contents pack-out — guest bedroom closet", section: "Contents", qty: 1, unit: "LS", unitCost: 375.00, total: 375.00, xactimateCode: "CNT PACK" },
         { description: "Contents cleaning and deodorization", section: "Contents", qty: 1, unit: "LS", unitCost: 650.00, total: 650.00, xactimateCode: "CNT CLN" },
         { description: "Contents move-back after reconstruction", section: "Contents", qty: 6, unit: "HR", unitCost: 52.00, total: 312.00, xactimateCode: "CNT MOVB" },
-        // Equipment
-        { description: "LGR dehumidifier — rental", section: "Equipment", qty: 4, unit: "DAY", unitCost: 85.00, total: 1700.00, xactimateCode: "WTR DEHM" },
-        { description: "Air mover — rental (12 units)", section: "Equipment", qty: 12, unit: "DAY", unitCost: 32.00, total: 1920.00, xactimateCode: "WTR AMOV" },
-        { description: "Air scrubber — HEPA filtration (Cat 2)", section: "Equipment", qty: 2, unit: "DAY", unitCost: 110.00, total: 1100.00, xactimateCode: "WTR ASCR" },
+        // Equipment (qty = unit-days: units × days)
+        { description: "LGR dehumidifier — 4 units × 5 days", section: "Equipment", qty: 20, unit: "DAY", unitCost: 85.00, total: 1700.00, xactimateCode: "WTR DEHM" },
+        { description: "Air mover — 12 units × 5 days", section: "Equipment", qty: 60, unit: "DAY", unitCost: 32.00, total: 1920.00, xactimateCode: "WTR AMOV" },
+        { description: "Air scrubber HEPA — 2 units × 5 days (Cat 2)", section: "Equipment", qty: 10, unit: "DAY", unitCost: 110.00, total: 1100.00, xactimateCode: "WTR ASCR" },
         { description: "Moisture meter readings — daily monitoring", section: "Equipment", qty: 5, unit: "DAY", unitCost: 95.00, total: 475.00, xactimateCode: "WTR MSTR" },
         // General
         { description: "Thermal fogging — deodorization", section: "General", qty: 1650, unit: "SF", unitCost: 0.35, total: 577.50, xactimateCode: "WTR THFG" },
         { description: "Final cleaning — post-construction", section: "General", qty: 1650, unit: "SF", unitCost: 0.45, total: 742.50, xactimateCode: "GNL CLN" },
-        { description: "Project management and supervision", section: "General", qty: 40, unit: "HR", unitCost: 62.00, total: 2480.00 },
+        { description: "Project coordination — homeowner/carrier communication", section: "General", qty: 12, unit: "HR", unitCost: 62.00, total: 744.00 },
       ],
       overheadProfit: {
         overheadPct: 10,

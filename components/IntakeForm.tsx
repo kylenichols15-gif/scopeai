@@ -652,7 +652,7 @@ export default function IntakeForm() {
                       walkthrough video
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
-                      MP4, MOV, or AVI &mdash; up to 500MB
+                      MP4, MOV, or AVI &mdash; up to 200MB
                     </p>
                   </>
                 )}

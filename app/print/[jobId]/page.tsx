@@ -46,7 +46,12 @@ export default function PrintPage() {
     // Load real job from localStorage
     const stored = localStorage.getItem(`koverageai-job-${jobId}`);
     if (stored) {
-      setJob(JSON.parse(stored));
+      const parsed = JSON.parse(stored);
+      if (parsed.results) {
+        const { normalizeJobResults } = await import("@/lib/normalizeResults");
+        normalizeJobResults(parsed.results);
+      }
+      setJob(parsed);
     }
   }
 
@@ -194,12 +199,18 @@ export default function PrintPage() {
           </p>
 
           <h2 className="page-break">Direction to Pay</h2>
+          <div style={{ fontSize: 10, background: "#f0f9ff", border: "1px solid #bae6fd", padding: 8, borderRadius: 4, marginBottom: 12 }}>
+            <strong>What is this?</strong> A Direction to Pay authorizes your insurance company to send claim payments directly to your restoration contractor. This is standard in the restoration industry and ensures work can begin promptly. <strong>You retain all rights</strong> — if you are unsatisfied with the work, you can revoke this authorization at any time by notifying your carrier in writing. This does not affect your deductible or policy terms.
+          </div>
           <p style={{ fontSize: 11, lineHeight: 1.6 }}>
             I, the undersigned, hereby direct <strong>{intake.insuranceCarrier || "[Insurance Carrier]"}</strong> to pay
             all benefits under policy <strong>{intake.policyNumber || "[Policy Number]"}</strong>, claim <strong>{intake.claimNumber || "[Claim Number]"}</strong>,
             directly to Kustom US Restoration for services performed at {intake.projectAddress}.
           </p>
-          <div className="sig-line" style={{ marginTop: 40 }} />
+          <p style={{ fontSize: 10, color: "#666", marginTop: 8 }}>
+            This authorization may be revoked at any time by written notice to the carrier. This does not constitute a lien or assignment of benefits beyond restoration services rendered.
+          </p>
+          <div className="sig-line" style={{ marginTop: 30 }} />
           <div style={{ fontSize: 10 }}>Property Owner / Authorized Representative &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: _______________</div>
 
           <h2 className="page-break">What to Expect — Your Insurance Claim</h2>

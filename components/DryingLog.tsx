@@ -18,10 +18,19 @@ export default function DryingLog({ readings, rooms, intake, onAddReading }: Pro
   const [newTemp, setNewTemp] = useState("");
   const [newRH, setNewRH] = useState("");
   const [newGPP, setNewGPP] = useState("");
-  const [newTech, setNewTech] = useState("");
+
+  // Remember technician name across readings
+  const [newTech, setNewTech] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("koverageai-tech-name") || "";
+    }
+    return "";
+  });
 
   function handleAddReading() {
     if (!newMoisture || !newTemp || !newRH || !newGPP || !newTech) return;
+    // Save tech name for next time
+    localStorage.setItem("koverageai-tech-name", newTech);
     const reading: DryingReading = {
       date: new Date().toISOString().split("T")[0],
       room: newRoom,
@@ -34,10 +43,8 @@ export default function DryingLog({ readings, rooms, intake, onAddReading }: Pro
     };
     onAddReading?.(reading);
     setShowAddForm(false);
+    // Keep temp/RH/GPP — only clear moisture (changes per reading)
     setNewMoisture("");
-    setNewTemp("");
-    setNewRH("");
-    setNewGPP("");
   }
   const dates = Array.from(new Set(readings.map((r) => r.date))).sort();
   const [selectedDate, setSelectedDate] = useState(dates[dates.length - 1] || "");
