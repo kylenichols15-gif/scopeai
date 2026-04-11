@@ -203,15 +203,32 @@ export default function PrintPage() {
             <strong>What is this?</strong> A Direction to Pay authorizes your insurance company to send claim payments directly to your restoration contractor. This is standard in the restoration industry and ensures work can begin promptly. <strong>You retain all rights</strong> — if you are unsatisfied with the work, you can revoke this authorization at any time by notifying your carrier in writing. This does not affect your deductible or policy terms.
           </div>
           <p style={{ fontSize: 11, lineHeight: 1.6 }}>
-            I, the undersigned, hereby direct <strong>{intake.insuranceCarrier || "[Insurance Carrier]"}</strong> to pay
-            all benefits under policy <strong>{intake.policyNumber || "[Policy Number]"}</strong>, claim <strong>{intake.claimNumber || "[Claim Number]"}</strong>,
-            directly to Kustom US Restoration for services performed at {intake.projectAddress}.
+            I, the undersigned property owner or authorized representative, hereby direct <strong>{intake.insuranceCarrier || "[Insurance Carrier]"}</strong> to pay
+            all claim benefits under policy <strong>{intake.policyNumber || "[Policy Number]"}</strong>, claim <strong>{intake.claimNumber || "[Claim Number]"}</strong>,
+            directly to Kustom US Restoration (Contractor License # _______________) for restoration services performed at {intake.projectAddress}.
           </p>
-          <p style={{ fontSize: 10, color: "#666", marginTop: 8 }}>
-            This authorization may be revoked at any time by written notice to the carrier. This does not constitute a lien or assignment of benefits beyond restoration services rendered.
+          <p style={{ fontSize: 10, lineHeight: 1.6, marginTop: 8 }}>
+            <strong>Important disclosures:</strong><br />
+            (a) This is a Direction to Pay, NOT an Assignment of Benefits (AOB). The policyholder retains all rights under their policy.<br />
+            (b) The policyholder remains responsible for any applicable deductible as stated in their policy declarations.<br />
+            (c) This authorization may be revoked at any time by written notice (certified mail or email) to the carrier and contractor.<br />
+            (d) This authorization is limited to restoration services described in the scope of work and does not extend to unrelated claims or services.<br />
+            (e) Subject to policy terms and conditions. Some policies may contain consent-to-repair provisions.
           </p>
-          <div className="sig-line" style={{ marginTop: 30 }} />
-          <div style={{ fontSize: 10 }}>Property Owner / Authorized Representative &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: _______________</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, marginTop: 30 }}>
+            <div>
+              <div className="sig-line" />
+              <div style={{ fontSize: 10 }}>Property Owner / Authorized Representative</div>
+              <div className="sig-line" style={{ marginTop: 16, width: 180 }} />
+              <div style={{ fontSize: 10 }}>Date</div>
+            </div>
+            <div>
+              <div className="sig-line" />
+              <div style={{ fontSize: 10 }}>Witness (recommended)</div>
+              <div className="sig-line" style={{ marginTop: 16, width: 180 }} />
+              <div style={{ fontSize: 10 }}>Date</div>
+            </div>
+          </div>
 
           <h2 className="page-break">What to Expect — Your Insurance Claim</h2>
           <div style={{ fontSize: 11, lineHeight: 1.8 }}>
@@ -221,14 +238,14 @@ export default function PrintPage() {
             <p><strong>4. Your Deductible:</strong> Your insurance deductible is your responsibility and is typically due at project start. The deductible amount is listed on your policy declarations page.</p>
             <p><strong>5. Supplements:</strong> If we discover additional damage during the project (hidden behind walls, under flooring, etc.), we document it and file a supplement with your carrier. This is normal and common — you will be notified before any additional work begins.</p>
             <p><strong>6. Completion &amp; Depreciation Holdback:</strong> Your carrier may withhold a portion of the payment (recoverable depreciation) until the work is completed. Once we finish, we submit proof of completion and the carrier releases the remaining funds.</p>
-            <p><strong>7. Your Rights:</strong> You have the right to choose your own contractor. You are not required to use a contractor recommended by your insurance company. You have the right to a fair settlement based on the actual cost of repairs.</p>
+            <p><strong>7. Your Rights:</strong> In most states, you have the right to choose your own contractor (subject to your policy terms). You generally are not required to use a contractor recommended by your insurance company. You have the right to a fair settlement based on the actual cost of repairs. Consult your policy or an attorney if you have questions about your specific coverage.</p>
           </div>
           <p style={{ fontSize: 10, color: "#666", marginTop: 12 }}>
             Questions? Contact Kustom US Restoration — we are here to guide you through every step.
           </p>
 
           <div className="footer">
-            Generated by KoverageAI | Kustom US Restoration | Not a substitute for on-site inspection
+            Generated by KoverageAI | Kustom US Restoration | AI-assisted draft — must be reviewed and verified by a licensed estimator before submission | Not a substitute for on-site inspection
           </div>
         </>
       )}
@@ -317,7 +334,7 @@ export default function PrintPage() {
           </p>
 
           <div className="footer">
-            Generated by KoverageAI | Powered by Kustom US Restoration
+            Generated by KoverageAI | Powered by Kustom US Restoration | AI-assisted draft — verify all items before submission
           </div>
         </>
       )}
@@ -530,7 +547,7 @@ export default function PrintPage() {
       )}
 
       <div className="footer">
-        Generated by KoverageAI | Powered by Kustom US Restoration | Not a substitute for on-site inspection | All quantities subject to field verification
+        Generated by KoverageAI | Powered by Kustom US Restoration | AI-assisted draft — verify all items before submission | AI-assisted draft — must be reviewed and verified by a licensed estimator before carrier submission | All quantities subject to field verification
       </div>
     </div>
   );
