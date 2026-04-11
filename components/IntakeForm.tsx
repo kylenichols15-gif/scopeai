@@ -466,7 +466,6 @@ export default function IntakeForm() {
                 ref={fileInputRef}
                 type="file"
                 accept="video/*"
-                capture="environment"
                 onChange={handleFileChange}
                 className="hidden"
               />
