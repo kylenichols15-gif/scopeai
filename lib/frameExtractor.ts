@@ -29,7 +29,7 @@ export async function extractFrames(
 
     video.onloadedmetadata = async () => {
       const duration = video.duration;
-      const maxDim = 1280;
+      const maxDim = 960;
 
       // Set canvas size maintaining aspect ratio
       let w = video.videoWidth;
@@ -96,7 +96,7 @@ function seekAndCapture(
     video.onseeked = () => {
       clearTimeout(timeout);
       ctx.drawImage(video, 0, 0, w, h);
-      const base64 = canvas.toDataURL("image/jpeg", 0.85);
+      const base64 = canvas.toDataURL("image/jpeg", 0.6);
       resolve({ timestamp, base64 });
     };
 

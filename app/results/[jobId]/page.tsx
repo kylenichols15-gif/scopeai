@@ -264,7 +264,7 @@ export default function ResultsPage() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <nav className="flex overflow-x-auto -mb-px">
+            <nav className="flex overflow-x-auto -mb-px scrollbar-hide" style={{ WebkitOverflowScrolling: "touch", scrollbarWidth: "none" }}>
               {TABS.map((tab) => {
                 // Hide drying tab for non-water jobs
                 if (tab.key === "drying" && intake.lossType !== "water")

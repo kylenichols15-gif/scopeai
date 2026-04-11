@@ -37,6 +37,12 @@ export default function ExportMenu({ job }: Props) {
       href: `/print/${jobId}?mode=drying`,
     },
     {
+      label: "Carrier Cover Sheet",
+      description: "One-page summary for desk adjuster",
+      icon: "M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5",
+      href: `/print/${jobId}?mode=carrier-summary`,
+    },
+    {
       label: "Material List CSV",
       description: "For purchasing/procurement",
       icon: "M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3",

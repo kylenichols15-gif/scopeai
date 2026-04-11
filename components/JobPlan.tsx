@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { Phase } from "@/types/job";
 
 interface Props {
   phases: Phase[];
+  onPhaseStatusChange?: (phaseNumber: number, status: string) => void;
 }
+
+type PhaseStatus = "not_started" | "in_progress" | "complete";
 
 const PHASE_COLORS = [
   "border-blue-500 bg-blue-50",
@@ -13,7 +17,20 @@ const PHASE_COLORS = [
   "border-green-500 bg-green-50",
 ];
 
-export default function JobPlan({ phases }: Props) {
+export default function JobPlan({ phases, onPhaseStatusChange }: Props) {
+  const [phaseStatuses, setPhaseStatuses] = useState<Record<number, PhaseStatus>>(() => {
+    const initial: Record<number, PhaseStatus> = {};
+    phases.forEach((p) => { initial[p.phaseNumber] = "not_started"; });
+    return initial;
+  });
+
+  function cycleStatus(phaseNumber: number) {
+    const current = phaseStatuses[phaseNumber] || "not_started";
+    const next: PhaseStatus = current === "not_started" ? "in_progress" : current === "in_progress" ? "complete" : "not_started";
+    setPhaseStatuses({ ...phaseStatuses, [phaseNumber]: next });
+    onPhaseStatusChange?.(phaseNumber, next);
+  }
+
   const totalDays = phases.reduce((sum, p) => sum + p.durationDays, 0);
 
   return (
@@ -85,6 +102,22 @@ export default function JobPlan({ phases }: Props) {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => cycleStatus(phase.phaseNumber)}
+                className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                  phaseStatuses[phase.phaseNumber] === "complete"
+                    ? "bg-green-100 text-green-700"
+                    : phaseStatuses[phase.phaseNumber] === "in_progress"
+                    ? "bg-blue-100 text-blue-700 animate-pulse"
+                    : "bg-gray-100 text-gray-500"
+                }`}
+              >
+                {phaseStatuses[phase.phaseNumber] === "complete"
+                  ? "Complete"
+                  : phaseStatuses[phase.phaseNumber] === "in_progress"
+                  ? "In Progress"
+                  : "Not Started"}
+              </button>
               {phase.permitsRequired && (
                 <span className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-medium">
                   <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">

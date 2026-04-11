@@ -101,7 +101,7 @@ export default function DryingLog({ readings, rooms, intake, onAddReading }: Pro
               <button
                 key={date}
                 onClick={() => setSelectedDate(date)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   date === selectedDate
                     ? "bg-kustom-red text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"

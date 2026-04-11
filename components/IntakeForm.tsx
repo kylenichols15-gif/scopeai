@@ -58,7 +58,7 @@ export default function IntakeForm() {
       // Stage 1: Extract frames client-side
       setStage("extracting");
       const { extractFrames } = await import("@/lib/frameExtractor");
-      const frames = await extractFrames(videoFile, 8, 6);
+      const frames = await extractFrames(videoFile, 5, 8);
       setFrameCount(frames.length);
 
       if (frames.length === 0) {
@@ -69,6 +69,16 @@ export default function IntakeForm() {
       setStage("transcribing");
       let transcript = "";
       // Transcription will be added when Modal.com backend is wired up
+
+      // Check payload size — Vercel body limit is ~4.5MB
+      const totalSize = frames.reduce((sum: number, f: any) => sum + (f.base64?.length || 0), 0);
+      if (totalSize > 3500000) {
+        // Re-extract with fewer frames
+        const reducedFrames = await extractFrames(videoFile, 3, 15);
+        frames.length = 0;
+        frames.push(...reducedFrames);
+        setFrameCount(frames.length);
+      }
 
       // Stage 3: Claude vision analysis
       setStage("analyzing");
