@@ -184,13 +184,27 @@ export default function ResultsPage() {
                 )}
                 <div className="hidden sm:flex items-center gap-4 text-white/90">
                   <span>{results.affectedRooms.length} rooms</span>
-                  <span>{results.scopeItems.length} scope items</span>
-                  <span>{results.estimateLines.length} estimate lines</span>
+                  <span>{results.estimateLines.length} line items</span>
                   <span>{results.phases.length} phases</span>
+                  {intake.affectedAreaSqft > 0 && (
+                    <span>{formatCurrency(est.grandTotal / intake.affectedAreaSqft)}/SF</span>
+                  )}
                 </div>
               </div>
-              <div className="text-lg font-bold">
-                {formatCurrency(est.grandTotal)}
+              <div className="flex items-center gap-3">
+                {(() => {
+                  const dol = new Date(intake.dateOfLoss);
+                  const now = new Date();
+                  const days = Math.floor((now.getTime() - dol.getTime()) / (1000 * 60 * 60 * 24));
+                  return days > 0 ? (
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium ${days > 14 ? "bg-red-700" : days > 7 ? "bg-yellow-600" : "bg-white/20"}`}>
+                      {days}d since loss
+                    </span>
+                  ) : null;
+                })()}
+                <span className="text-lg font-bold">
+                  {formatCurrency(est.grandTotal)}
+                </span>
               </div>
             </div>
           </div>

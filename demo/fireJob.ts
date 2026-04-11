@@ -20,7 +20,21 @@ export function createFireDemoJob(): Job {
       structureType: "single_family",
       contractorNotes: "Kitchen fire originated at stove. Fire suppressed by fire department. Smoke damage throughout first floor. Heavy char in kitchen. Soot on walls and ceilings in dining room and living room. HVAC system likely contaminated.",
     },
-    supplements: [],
+    supplements: [
+      {
+        id: "supp-f01",
+        room: "Kitchen",
+        trade: "Structural",
+        description: "Ceiling joist sistering required — fire damage compromised structural integrity beyond surface char. 3 joists require full-length sistering per structural engineer recommendation.",
+        qty: 3,
+        unit: "EA",
+        unitCost: 450,
+        reason: "Structural engineer inspection during demo revealed compromised joist integrity not visible during initial walkthrough. Fire damage extended beyond surface char into load-bearing members.",
+        status: "pending",
+        dateAdded: "2026-04-08",
+        section: "Structural" as const,
+      },
+    ],
     results: {
       summary: "Kitchen fire originating at cooktop with flame damage confined to kitchen and significant smoke/soot damage to adjacent dining room and living room. Heavy char on kitchen cabinets, countertop, and ceiling. Protein soot throughout first floor requiring specialized cleaning. HVAC duct system contaminated — full cleaning and filter replacement required. Contents in kitchen total loss; dining and living room contents restorable with professional cleaning.",
       affectedRooms: [

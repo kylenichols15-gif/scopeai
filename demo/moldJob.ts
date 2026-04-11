@@ -20,7 +20,21 @@ export function createMoldDemoJob(): Job {
       structureType: "commercial",
       contractorNotes: "Mold discovered during tenant build-out behind drywall on exterior wall. HVAC condensation suspected as moisture source. Visible Stachybotrys (black mold) confirmed by IH on approximately 200 SF of drywall. Adjacent office suites may have hidden growth — recommend air sampling. Building occupied — full containment required.",
     },
-    supplements: [],
+    supplements: [
+      {
+        id: "supp-m01",
+        room: "Office Suite 200",
+        trade: "Demo",
+        description: "Additional 150 SF of contaminated drywall discovered behind filing cabinets on north wall. Growth extends beyond original containment boundary — containment expansion required.",
+        qty: 150,
+        unit: "SF",
+        unitCost: 3.75,
+        reason: "Post-containment inspection revealed mold growth behind furniture not visible during initial walkthrough. IH confirmed Stachybotrys. Requires expanded containment and additional demolition.",
+        status: "approved",
+        dateAdded: "2026-04-01",
+        section: "Demo & Disposal" as const,
+      },
+    ],
     results: {
       summary: "Commercial mold remediation in a 800 SF office suite. Visible Stachybotrys botryoides growth confirmed by industrial hygienist on approximately 200 SF of drywall along exterior wall. HVAC condensation identified as moisture source. Full containment with negative air pressure required per IICRC S520. Adjacent suites require air sampling. Building remains occupied during remediation — critical containment barriers and HEPA filtration mandatory. Scope cannot be finalized until post-remediation air quality clearance testing is complete.",
       affectedRooms: [

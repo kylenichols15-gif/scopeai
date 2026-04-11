@@ -88,7 +88,7 @@ export default function IntakeForm() {
         setFrameCount(frames.length);
       }
 
-      // Stage 3: Claude vision analysis (runs in browser to avoid Vercel timeout)
+      // Stage 3: Claude vision analysis (server-side Edge Function — 30s timeout, API key secure)
       setStage("analyzing");
       const intake = {
         projectAddress,
@@ -105,91 +105,18 @@ export default function IntakeForm() {
         contractorNotes,
       };
 
-      // Get API key and prompt from server (fast — no timeout risk)
-      const configRes = await fetch("/api/analyze", {
+      const analyzeRes = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intake }),
+        body: JSON.stringify({ frames, transcript, intake }),
       });
 
-      if (!configRes.ok) {
-        const errData = await configRes.json();
-        throw new Error(errData.error || "Failed to prepare analysis");
+      if (!analyzeRes.ok) {
+        const errData = await analyzeRes.json().catch(() => ({}));
+        throw new Error(errData.error || `Analysis failed (${analyzeRes.status}). Please try again.`);
       }
 
-      const { apiKey, systemPrompt, model } = await configRes.json();
-
-      // Build Claude message content
-      const userContent: any[] = [];
-      for (const frame of frames) {
-        const base64Data = frame.base64.replace(/^data:image\/\w+;base64,/, "");
-        userContent.push({
-          type: "image",
-          source: { type: "base64", media_type: "image/jpeg", data: base64Data },
-        });
-      }
-
-      let contextText = `PROPERTY: ${intake.projectAddress}\n`;
-      contextText += `DATE OF LOSS: ${intake.dateOfLoss}\n`;
-      contextText += `LOSS TYPE: ${intake.lossType}\n`;
-      if (intake.waterCategory) contextText += `WATER CATEGORY: ${intake.waterCategory}\n`;
-      if (intake.waterClass) contextText += `WATER CLASS: ${intake.waterClass}\n`;
-      contextText += `AFFECTED AREA: ${intake.affectedAreaSqft || "Unknown"} SF\n`;
-      contextText += `STRUCTURE: ${intake.structureType}\n`;
-      if (transcript) contextText += `\nCONTRACTOR AUDIO NOTES:\n${transcript}\n`;
-      if (intake.contractorNotes) contextText += `\nCONTRACTOR WRITTEN NOTES:\n${intake.contractorNotes}\n`;
-      contextText += `\nAnalyze these ${frames.length} frames. Return ONLY the JSON object — no other text.`;
-      userContent.push({ type: "text", text: contextText });
-
-      // Call Claude directly from browser (no serverless timeout)
-      const claudeRes = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({
-          model,
-          max_tokens: 8192,
-          system: systemPrompt,
-          messages: [{ role: "user", content: userContent }],
-        }),
-      });
-
-      if (!claudeRes.ok) {
-        const errText = await claudeRes.text();
-        if (claudeRes.status === 429) throw new Error("Rate limited — please wait 30 seconds and try again.");
-        if (claudeRes.status === 413) throw new Error("Video frames too large. Try a shorter or lower-resolution video.");
-        throw new Error(`AI analysis failed (${claudeRes.status}). Please try again.`);
-      }
-
-      const claudeData = await claudeRes.json();
-      const responseText = claudeData.content?.[0]?.text || "";
-
-      if (!responseText) throw new Error("AI returned empty response. Please try again.");
-
-      // Parse JSON from Claude response
-      let analyzeResults;
-      try {
-        analyzeResults = JSON.parse(responseText);
-      } catch {
-        const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
-        if (jsonMatch) {
-          analyzeResults = JSON.parse(jsonMatch[1].trim());
-        } else {
-          const firstBrace = responseText.indexOf("{");
-          const lastBrace = responseText.lastIndexOf("}");
-          if (firstBrace !== -1 && lastBrace > firstBrace) {
-            analyzeResults = JSON.parse(responseText.substring(firstBrace, lastBrace + 1));
-          } else {
-            throw new Error("AI response could not be parsed. Please try again.");
-          }
-        }
-      }
-
-      const analyzeData = { results: analyzeResults };
+      const analyzeData = await analyzeRes.json();
 
       // Store results in localStorage for the results page
       // Strip base64 from photos to stay under localStorage 5MB limit
